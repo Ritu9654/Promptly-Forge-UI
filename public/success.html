@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Successful — Promptly Forge</title>
+    <style>
+      body { font-family: "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+      .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 36px 40px; max-width: 440px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+      .badge { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(34,197,94,0.18); color: #4ade80; font-size: 28px; margin-bottom: 16px; }
+      h1 { margin: 0 0 10px; font-size: 22px; }
+      p { margin: 0 0 24px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+      a { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; padding: 10px 22px; border-radius: 10px; font-size: 14px; }
+      a:hover { background: #1d4ed8; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="badge">&#10003;</div>
+      <h1>Subscription Activated!</h1>
+      <p>Your test payment succeeded. Stripe is notifying the backend via webhook to update your plan.</p>
+      <a href="/projects">Back to Projects</a>
+    </div>
+  </body>
+</html>
