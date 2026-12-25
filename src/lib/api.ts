@@ -308,7 +308,12 @@ export const api = {
       throw new Error("Failed to fetch project members");
     }
 
-    return response.json();
+    const data = await response.json();
+    return (Array.isArray(data) ? data : []).map((m) => ({
+      ...m,
+      username: m.username ?? m.email ?? "",
+      email: m.email ?? m.username ?? "",
+    }));
   },
 
   async inviteMember(projectId: string, username: string, role: ProjectRole): Promise<void> {
@@ -332,7 +337,8 @@ export const api = {
     });
 
     if (!response.ok) {
-      throw new Error("Failed to update member role");
+      const error = await response.text();
+      throw new Error(error || "Failed to update member role");
     }
   },
 
@@ -343,7 +349,8 @@ export const api = {
     });
 
     if (!response.ok) {
-      throw new Error("Failed to remove member");
+      const error = await response.text();
+      throw new Error(error || "Failed to remove member");
     }
   },
 

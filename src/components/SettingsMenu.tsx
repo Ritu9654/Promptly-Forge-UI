@@ -35,9 +35,10 @@ const THEMES: { id: AppTheme; label: string; swatch: string }[] = [
 
 interface SettingsMenuProps {
   onManageMembers?: () => void;
+  isOwner?: boolean;
 }
 
-export function SettingsMenu({ onManageMembers }: SettingsMenuProps) {
+export function SettingsMenu({ onManageMembers, isOwner = false }: SettingsMenuProps) {
   const { toast } = useToast();
   const [theme, setTheme] = useState<AppTheme>(() => {
     return (localStorage.getItem(THEME_KEY) as AppTheme) || "dark";
@@ -136,7 +137,7 @@ export function SettingsMenu({ onManageMembers }: SettingsMenuProps) {
           {onManageMembers && (
             <DropdownMenuItem onClick={onManageMembers} className="cursor-pointer text-xs gap-2">
               <Users className="w-3.5 h-3.5" />
-              Manage Members
+              {isOwner ? "Manage Members" : "View Members"}
             </DropdownMenuItem>
           )}
 

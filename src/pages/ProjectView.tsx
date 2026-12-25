@@ -33,6 +33,7 @@ export function ProjectView() {
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [runtimeError, setRuntimeError] = useState<RuntimeError | null>(null);
   const [project, setProject] = useState<ProjectResponse | null>(null);
+  const [memberRole, setMemberRole] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
@@ -59,9 +60,10 @@ export function ProjectView() {
     const loadData = async () => {
       setIsLoadingHistory(true);
       try {
-        const [history, projectData] = await Promise.all([
+        const [history, projectData, members] = await Promise.all([
           api.getChatHistory(projectId),
-          api.getProject(projectId)
+          api.getProject(projectId),
+          api.getProjectMembers(projectId).catch(() => [])
         ]);
 
         const formattedMessages: ChatMessage[] = history.map((msg) => ({
@@ -73,6 +75,10 @@ export function ProjectView() {
         }));
         setMessages(formattedMessages);
         setProject(projectData);
+
+        const currentUser = getUserInfo();
+        const me = members.find((m) => currentUser && Number(m.userId) === Number(currentUser.id));
+        setMemberRole(projectData.role ?? me?.role ?? null);
       } catch (error) {
         console.error("Failed to load project data:", error);
         toast({
@@ -353,6 +359,9 @@ Please analyze this error and fix the code to resolve it.`;
     );
   }
 
+  const effectiveRole = project?.role ?? memberRole ?? undefined;
+  const isOwner = effectiveRole === 'OWNER';
+
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-background">
       {/* Header */}
@@ -375,7 +384,7 @@ Please analyze this error and fix the code to resolve it.`;
             </>
           )}
           <span className="text-muted-foreground text-xs ml-2">Previewing last saved version</span>
-          {project?.role !== 'VIEWER' && (
+          {effectiveRole !== 'VIEWER' && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-6 w-6 ml-2 text-muted-foreground">
@@ -383,18 +392,22 @@ Please analyze this error and fix the code to resolve it.`;
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                <DropdownMenuItem onClick={openRenameDialog}>
-                  <Edit className="w-4 h-4 mr-2" />
-                  Rename
-                </DropdownMenuItem>
+                {isOwner && (
+                  <DropdownMenuItem onClick={openRenameDialog}>
+                    <Edit className="w-4 h-4 mr-2" />
+                    Rename
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleDownloadProject}>
                   <Download className="w-4 h-4 mr-2" />
                   Download
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-red-500 focus:text-red-500" onClick={handleDeleteProject}>
-                  <Trash className="w-4 h-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
+                {isOwner && (
+                  <DropdownMenuItem className="text-red-500 focus:text-red-500" onClick={handleDeleteProject}>
+                    <Trash className="w-4 h-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -429,7 +442,10 @@ Please analyze this error and fix the code to resolve it.`;
         </div>
 
         <div className="flex items-center gap-2">
-          <SettingsMenu onManageMembers={() => setIsShareOpen(true)} />
+          <SettingsMenu
+            isOwner={isOwner}
+            onManageMembers={() => setIsShareOpen(true)}
+          />
           {project && (
             <div className="flex items-center gap-2 px-2.5 py-1 bg-muted/30 rounded-full border border-border/50">
               <Avatar className="h-6 w-6 border border-primary/20">
@@ -446,14 +462,14 @@ Please analyze this error and fix the code to resolve it.`;
               <span className="text-xs font-medium text-foreground max-w-[120px] truncate hidden sm:inline">
                 {getUserInfo()?.name || "User"}
               </span>
-              {project.role && (
+              {effectiveRole && (
                 <span className={cn(
                   "text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded",
-                  project.role === 'OWNER' ? "bg-primary/10 text-primary" :
-                    project.role === 'EDITOR' ? "bg-amber-500/10 text-amber-600" :
+                  effectiveRole === 'OWNER' ? "bg-primary/10 text-primary" :
+                    effectiveRole === 'EDITOR' ? "bg-amber-500/10 text-amber-600" :
                       "bg-muted text-muted-foreground"
                 )}>
-                  {project.role}
+                  {effectiveRole}
                 </span>
               )}
             </div>
@@ -461,15 +477,18 @@ Please analyze this error and fix the code to resolve it.`;
 
           <ShareDialog
             projectId={projectId}
+            isOwner={isOwner}
             open={isShareOpen}
             onOpenChange={setIsShareOpen}
             trigger={
-              <Button variant="outline" size="sm" className="h-8 text-xs font-medium" disabled={project?.role === 'VIEWER'}>
-                Share
-              </Button>
+              isOwner ? (
+                <Button variant="outline" size="sm" className="h-8 text-xs font-medium">
+                  Share
+                </Button>
+              ) : undefined
             }
           />
-          {project?.role !== 'VIEWER' && (
+          {effectiveRole !== 'VIEWER' && (
             <>
               <Button
                 variant="outline"
@@ -512,7 +531,7 @@ Please analyze this error and fix the code to resolve it.`;
                 onSendMessage={handleSendMessage}
                 isStreaming={isStreaming}
                 isLoading={isLoadingHistory}
-                readOnly={project?.role === 'VIEWER'}
+                readOnly={effectiveRole === 'VIEWER'}
               />
             </div>
           </ResizablePanel>

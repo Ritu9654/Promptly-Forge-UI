@@ -81,6 +81,7 @@ export type ProjectRole = 'OWNER' | 'EDITOR' | 'VIEWER';
 export interface ProjectMember {
   userId: number; // Changed to number based on schema
   username: string; // The email/username
+  email?: string;
   name?: string;
   role: ProjectRole;
   invitedAt?: string;
