@@ -145,11 +145,11 @@ export function ProjectsDashboard() {
             {/* Header */}
             <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container flex h-14 max-w-screen-2xl items-center justify-between px-4 sm:px-8">
-                    <div className="flex items-center gap-2 font-bold text-lg">
+                    <div className="flex items-center gap-2.5 font-bold text-lg">
                         <img
                             src="/logo.png"
                             alt="Promptly Forge"
-                            className="w-8 h-8 rounded-lg object-contain"
+                            className="w-11 h-11 rounded-lg object-contain shrink-0"
                         />
                         Promptly Forge
                     </div>

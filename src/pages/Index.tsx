@@ -27,7 +27,7 @@ const Index = () => {
         <img
           src="/logo.png"
           alt="Promptly Forge"
-          className="w-20 h-20 rounded-2xl object-contain mb-6 glow-effect"
+          className="w-28 h-28 rounded-2xl object-contain mb-5 glow-effect"
         />
         <h1 className="text-3xl font-bold gradient-text mb-4">Promptly Forge</h1>
         <div className="flex items-center gap-2 text-muted-foreground">
