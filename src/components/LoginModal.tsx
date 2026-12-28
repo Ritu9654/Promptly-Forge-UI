@@ -62,8 +62,8 @@ export function LoginModal() {
         <div className="bg-card border border-border/50 rounded-2xl p-8 shadow-2xl">
           {/* Logo */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-primary/20 mb-5">
-              <Sparkles className="w-7 h-7 text-primary" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl overflow-hidden mb-5">
+              <img src="/logo.png" alt="Promptly Forge" className="w-full h-full object-contain" />
             </div>
             <h1 className="text-2xl font-semibold text-foreground mb-2">Welcome to Promptly Forge</h1>
             <p className="text-muted-foreground text-sm">Sign in to continue building</p>
