@@ -46,6 +46,7 @@ export function SettingsMenu({ onManageMembers, isOwner = false }: SettingsMenuP
   const [isUsageOpen, setIsUsageOpen] = useState(false);
   const [loadingUsage, setLoadingUsage] = useState(false);
   const [isUpgrading, setIsUpgrading] = useState(false);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
   const [usage, setUsage] = useState<{
     tokensUsedToday: number;
     dailyTokenLimit: number;
@@ -60,8 +61,12 @@ export function SettingsMenu({ onManageMembers, isOwner = false }: SettingsMenuP
   const fetchUsage = async () => {
     setLoadingUsage(true);
     try {
-      const data = await api.getTodayUsage();
+      const [data, sub] = await Promise.all([
+        api.getTodayUsage(),
+        api.getCurrentSubscription().catch(() => null),
+      ]);
       setUsage(data);
+      setHasActiveSubscription(Boolean(sub?.plan));
     } catch (error) {
       toast({
         title: "Failed to load usage",
@@ -78,9 +83,17 @@ export function SettingsMenu({ onManageMembers, isOwner = false }: SettingsMenuP
     fetchUsage();
   };
 
-  const handleUpgradePlan = async () => {
+  const handlePlanAction = async () => {
     setIsUpgrading(true);
     try {
+      if (hasActiveSubscription) {
+        const { portalUrl } = await api.openCustomerPortal();
+        if (portalUrl) {
+          window.location.href = portalUrl;
+        }
+        return;
+      }
+
       const plans = await api.getPlans();
       if (!plans || plans.length === 0) {
         toast({
@@ -96,8 +109,13 @@ export function SettingsMenu({ onManageMembers, isOwner = false }: SettingsMenuP
       }
     } catch (error) {
       toast({
-        title: "Upgrade failed",
-        description: error instanceof Error ? error.message : "Could not start Stripe checkout.",
+        title: hasActiveSubscription ? "Could not open billing portal" : "Upgrade failed",
+        description:
+          error instanceof Error
+            ? error.message
+            : hasActiveSubscription
+              ? "Make sure Customer Portal is activated in Stripe Dashboard."
+              : "Could not start Stripe checkout.",
         variant: "destructive",
       });
     } finally {
@@ -224,19 +242,19 @@ export function SettingsMenu({ onManageMembers, isOwner = false }: SettingsMenuP
               </div>
 
               <Button
-                onClick={handleUpgradePlan}
+                onClick={handlePlanAction}
                 disabled={isUpgrading}
                 className="w-full gap-2"
               >
                 {isUpgrading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Redirecting to Checkout...
+                    {hasActiveSubscription ? "Opening Billing Portal..." : "Redirecting to Checkout..."}
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" />
-                    {isUnlimited ? "Manage Plan" : "Upgrade Plan"}
+                    {hasActiveSubscription ? "Manage Plan" : "Upgrade Plan"}
                   </>
                 )}
               </Button>

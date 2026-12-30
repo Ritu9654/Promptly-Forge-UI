@@ -209,6 +209,18 @@ export const api = {
     return response.json();
   },
 
+  async getCurrentSubscription(): Promise<{ plan?: { id: number; name: string; maxProjects: number; maxTokensPerDay: number; maxPreviews: number; unlimitedAi: boolean } | null; status?: string | null }> {
+    const response = await fetch(`${BASE_URL}/api/me/subscription`, {
+      headers: { ...getAuthHeaders() },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch subscription");
+    }
+
+    return response.json();
+  },
+
   async createCheckoutSession(planId: number): Promise<{ checkoutUrl: string }> {
     const response = await fetch(`${BASE_URL}/api/payments/checkout`, {
       method: "POST",
@@ -219,6 +231,20 @@ export const api = {
     if (!response.ok) {
       const error = await response.text();
       throw new Error(error || "Failed to start checkout session");
+    }
+
+    return response.json();
+  },
+
+  async openCustomerPortal(): Promise<{ portalUrl: string }> {
+    const response = await fetch(`${BASE_URL}/api/payments/portal`, {
+      method: "POST",
+      headers: { ...getAuthHeaders() },
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error || "Failed to open Stripe customer portal");
     }
 
     return response.json();
